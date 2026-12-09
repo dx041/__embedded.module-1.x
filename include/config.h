@@ -14,7 +14,7 @@ namespace Config {
 
     constexpr uint8_t sensorSamplesBufferSize = 10;
     constexpr uint8_t sensorAnalogResolutionBits = 12;
-    constexpr uint16_t sensorThresholdHigh = 3300;
+    constexpr uint16_t sensorThresholdHigh = 3800;
     constexpr uint16_t sensorThresholdLow = 2400;
 
     constexpr uint16_t alarmBlinkChangeDelayMs = 100;

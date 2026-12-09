@@ -9,10 +9,17 @@ namespace {
 
 namespace AlarmSystem {
 
+    static constexpr uint8_t kAlarmLeds[] = {
+        Config::pAlarmLedGpio16,
+        Config::pAlarmLedGpio17,
+        Config::pAlarmLedGpio18,
+    };
+
     void begin() {
-        pinMode(Config::pAlarmLedGpio16, OUTPUT);
-        pinMode(Config::pAlarmLedGpio17, OUTPUT);
-        pinMode(Config::pAlarmLedGpio18, OUTPUT);
+        for (uint8_t pin : kAlarmLeds) {
+            pinMode(pin, OUTPUT);
+        }
+
         pinMode(Config::pAlarmBtnGpio, INPUT_PULLUP);
         attachInterrupt(digitalPinToInterrupt(Config::pAlarmBtnGpio), onAlarmBtnClick, CHANGE);
     }
@@ -48,13 +55,13 @@ namespace AlarmSystem {
     }
 
     void triggerLEDs(uint8_t ledState) {
-        digitalWrite(Config::pAlarmLedGpio16, ledState);
-        digitalWrite(Config::pAlarmLedGpio17, ledState);
-        digitalWrite(Config::pAlarmLedGpio18, ledState);
+        for (uint8_t pin : kAlarmLeds) {
+            digitalWrite(pin, ledState);
+        }
     }
 
     void ARDUINO_ISR_ATTR onAlarmBtnClick() {
-        // portENTER_CRITICAL_ISR(&btnMutex);
+        portENTER_CRITICAL_ISR(&btnMutex);
 
         const uint8_t raw = digitalRead(Config::pAlarmBtnGpio);
 
@@ -62,7 +69,7 @@ namespace AlarmSystem {
             turnOffAlarm();
         }
 
-        // portEXIT_CRITICAL_ISR(&btnMutex);
+        portEXIT_CRITICAL_ISR(&btnMutex);
     }
 
     bool isAlarmState() {
